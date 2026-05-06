@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Cost Prediction API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-box.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .result-box h3 {
+            margin-bottom: 10px;
+            color: #2e7d32;
+        }
+
+        .result-box.error h3 {
+            color: #c62828;
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1b5e20;
+            margin: 10px 0;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .endpoint {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .endpoint h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .method {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        .method.post {
+            background: #4caf50;
+            color: white;
+        }
+
+        .method.get {
+            background: #2196f3;
+            color: white;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .feature-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Insurance Cost Prediction API</h1>
+            <p>Predict insurance charges using machine learning</p>
+        </div>
+
+        <div class="content">
+            <!-- Prediction Form -->
+            <div class="section">
+                <h2>Try It Out</h2>
+                <div class="form-container">
+                    <form id="predictionForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="age">Age *</label>
+                                <input type="number" id="age" name="age" min="18" max="100" value="35" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sex">Sex *</label>
+                                <select id="sex" name="sex" required>
+                                    <option value="female">Female</option>
+                                    <option value="male">Male</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="bmi">BMI *</label>
+                                <input type="number" id="bmi" name="bmi" step="0.1" min="10" max="60" value="25.5" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="children">Children *</label>
+                                <input type="number" id="children" name="children" min="0" max="10" value="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="smoker">Smoker *</label>
+                                <select id="smoker" name="smoker" required>
+                                    <option value="no">No</option>
+                                    <option value="yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="region">Region *</label>
+                                <select id="region" name="region" required>
+                                    <option value="southwest">Southwest</option>
+                                    <option value="southeast">Southeast</option>
+                                    <option value="northwest">Northwest</option>
+                                    <option value="northeast">Northeast</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Predict Insurance Cost</button>
+                    </form>
+
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Calculating prediction...</p>
+                    </div>
+
+                    <div class="result-box" id="resultBox">
+                        <h3>Prediction Result</h3>
+                        <div class="result-value" id="resultValue"></div>
+                        <p id="resultDetails"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="section">
+                <h2>Input Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Age</h4>
+                        <p>18-100 years</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Sex</h4>
+                        <p>male, female</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>BMI</h4>
+                        <p>10-60</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Children</h4>
+                        <p>0-10</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Smoker</h4>
+                        <p>yes, no</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Region</h4>
+                        <p>SW, SE, NW, NE</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                age: parseInt(document.getElementById('age').value),
+                sex: document.getElementById('sex').value,
+                bmi: parseFloat(document.getElementById('bmi').value),
+                children: parseInt(document.getElementById('children').value),
+                smoker: document.getElementById('smoker').value,
+                region: document.getElementById('region').value
+            };
+
+            const loading = document.getElementById('loading');
+            const resultBox = document.getElementById('resultBox');
+            const resultValue = document.getElementById('resultValue');
+            const resultDetails = document.getElementById('resultDetails');
+
+            // Show loading
+            loading.style.display = 'block';
+            resultBox.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                loading.style.display = 'none';
+
+                if (data.success) {
+                    resultBox.className = 'result-box';
+                    resultBox.style.display = 'block';
+                    resultValue.textContent = data.prediction.formatted;
+                    resultDetails.innerHTML = `
+                        <strong>Input:</strong> ${data.input_data.age} years old, 
+                        ${data.input_data.sex}, BMI ${data.input_data.bmi}, 
+                        ${data.input_data.children} children, 
+                        ${data.input_data.smoker === 'yes' ? 'Smoker' : 'Non-smoker'}, 
+                        ${data.input_data.region}
+                    `;
+                } else {
+                    resultBox.className = 'result-box error';
+                    resultBox.style.display = 'block';
+                    resultValue.textContent = 'Error';
+                    resultDetails.textContent = data.message || 'Prediction failed';
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                resultBox.className = 'result-box error';
+                resultBox.style.display = 'block';
+                resultValue.textContent = 'Error';
+                resultDetails.textContent = 'Failed to connect to the API: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
